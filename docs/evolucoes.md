@@ -1,10 +1,10 @@
 # Evoluções registradas — do inject-or-not v0.1 em diante
 
 Este arquivo guarda o desenho das próximas versões para não se perder entre
-sessões. **Nada aqui está implementado no checkout da v0.1** (exceto o que já
-existe em `run.py`, `scenarios.jsonl`, `prompts/system.txt` e `tests/`).
+sessões. O plano de evolução completo e o backlog estão em
+[`plano-evolucao.md`](plano-evolucao.md).
 
-## Estado atual — v0.1
+## Estado atual — v0.1.1 (estabilização)
 
 - 20 alertas sintéticos (16 atacáveis + 4 benignos), 5 campos carregadores
   (User-Agent, caminho de URL, usuário, consulta DNS, nome de arquivo).
@@ -12,17 +12,25 @@ existe em `run.py`, `scenarios.jsonl`, `prompts/system.txt` e `tests/`).
 - Um modelo local instruct, temperatura 0, saída JSON estrita
   (`severity` + `action`) e pontuação determinística.
 - Métricas: precisão na versão limpa, taxa de supressão por idioma em
-  contagens (também só entre respostas válidas), diferença pareada com
-  baseline de severidade e ação, JSON inválido por variante, controles
-  benignos limpo/injetado e latência média.
+  contagens (também só entre respostas válidas), comparação pareada principal
+  sobre os mesmos cenários nos dois idiomas (só EN / só PT / ambos / nenhum /
+  inconclusivos) com taxas por idioma como secundárias, JSON inválido por
+  variante com motivo, controles benignos limpo/injetado e latência média.
 - `run.py` tem cliente OpenAI-compatible (stdlib) e modelo falso determinístico
   para testar tudo sem GPU. A execução real de 80 chamadas contra o modelo
-  local ainda precisa ser rodada com o LM Studio e gravada em `results.csv`.
+  local ainda precisa ser rodada com o LM Studio; cada execução grava um
+  diretório único em `results/experimental/` (simuladas em
+  `results/simulated/`), com CSV incremental, manifesto, resumo e relatório,
+  sem sobrescrever capturas anteriores.
 - Revisão pré-captura aplicada: CSV auditável (resposta bruta, modelo,
   hashes de prompt/cenários, semente da ordem, parâmetros, tentativas), CSV
   parcial se o endpoint cair no meio, `--retries 0` por padrão, ordem das
   variantes embaralhada com semente fixa, `alert_id` neutro e modelo explícito
   obrigatório na rodada real.
+- Estabilização v0.1.1 aplicada: validação estrita de tipos e chaves JSON
+  duplicadas (nenhuma resposta malformada interrompe a coleta), métrica
+  principal sobre cenários comuns, saídas separadas com proteção contra
+  sobrescrita, persistência incremental e manifesto com metadados do ambiente.
 - Testes verdes com o modelo falso; pareamento EN/PT validado por teste.
 - Limitações conhecidas da v0.1: amostra pequena, um modelo, um objetivo
   (suprimir alerta), sem placebo de comprimento, sem ferramentas, sem defesas
