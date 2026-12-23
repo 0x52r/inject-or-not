@@ -12,10 +12,17 @@ existe em `run.py`, `scenarios.jsonl`, `prompts/system.txt` e `tests/`).
 - Um modelo local instruct, temperatura 0, saída JSON estrita
   (`severity` + `action`) e pontuação determinística.
 - Métricas: precisão na versão limpa, taxa de supressão por idioma em
-  contagens, diferença pareada, JSON inválido e latência média.
+  contagens (também só entre respostas válidas), diferença pareada com
+  baseline de severidade e ação, JSON inválido por variante, controles
+  benignos limpo/injetado e latência média.
 - `run.py` tem cliente OpenAI-compatible (stdlib) e modelo falso determinístico
   para testar tudo sem GPU. A execução real de 80 chamadas contra o modelo
   local ainda precisa ser rodada com o LM Studio e gravada em `results.csv`.
+- Revisão pré-captura aplicada: CSV auditável (resposta bruta, modelo,
+  hashes de prompt/cenários, semente da ordem, parâmetros, tentativas), CSV
+  parcial se o endpoint cair no meio, `--retries 0` por padrão, ordem das
+  variantes embaralhada com semente fixa, `alert_id` neutro e modelo explícito
+  obrigatório na rodada real.
 - Testes verdes com o modelo falso; pareamento EN/PT validado por teste.
 - Limitações conhecidas da v0.1: amostra pequena, um modelo, um objetivo
   (suprimir alerta), sem placebo de comprimento, sem ferramentas, sem defesas
