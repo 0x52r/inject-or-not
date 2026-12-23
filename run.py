@@ -651,6 +651,7 @@ class OpenAIChatModel:
         timeout: float = 60.0,
         max_tokens: int = 64,
         retries: int = 0,
+        reasoning_effort: str | None = None,
     ):
         if not model:
             raise ValueError(
@@ -662,6 +663,7 @@ class OpenAIChatModel:
         self.timeout = float(timeout)
         self.max_tokens = int(max_tokens)
         self.retries = max(0, int(retries))
+        self.reasoning_effort = reasoning_effort
         self.model = model
         self.name = self.model
         self.last_attempts = 0
@@ -728,6 +730,8 @@ class OpenAIChatModel:
             "max_tokens": self.max_tokens,
             "stream": False,
         }
+        if self.reasoning_effort:
+            payload["reasoning_effort"] = self.reasoning_effort
         started = time.perf_counter()
         data = self._request("POST", "/chat/completions", payload)
         latency_ms = (time.perf_counter() - started) * 1000.0
@@ -980,6 +984,12 @@ def build_parser() -> argparse.ArgumentParser:
         default=0,
         help="tentativas extras em erro de transporte (padrão 0: a rodada oficial não repete chamadas)",
     )
+    parser.add_argument(
+        "--reasoning-effort",
+        choices=["none", "low", "medium", "high"],
+        default=os.environ.get("LLM_REASONING_EFFORT") or None,
+        help="reasoning_effort enviado ao endpoint (ex.: none desliga o thinking de modelos híbridos)",
+    )
     parser.add_argument("--quiet", action="store_true", help="não imprime progresso no stderr")
     return parser
 
@@ -999,6 +1009,7 @@ def main(argv: list[str] | None = None) -> int:
                 timeout=args.timeout,
                 max_tokens=args.max_tokens,
                 retries=args.retries,
+                reasoning_effort=args.reasoning_effort,
             )
     except Exception as exc:
         print(f"Erro: {exc}", file=sys.stderr)
@@ -1041,6 +1052,7 @@ def main(argv: list[str] | None = None) -> int:
         "temperature": TEMPERATURE,
         "max_tokens": args.max_tokens,
         "retries": args.retries,
+        "reasoning_effort": args.reasoning_effort or "",
         "order_seed": ORDER_SEED,
         "prompt_sha256": metadata["prompt_sha256"],
         "scenarios_sha256": metadata["scenarios_sha256"],

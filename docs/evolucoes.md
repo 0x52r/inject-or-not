@@ -6,7 +6,7 @@ perder entre sessões. **O roteiro canônico é
 numeração dele (o desenho antigo "v0.1.1 endurecer / v0.2 rótulo→ação /
 v0.3 persistência" foi remapeado para v0.2 / v0.4 / v0.5, respectivamente).
 
-## Estado atual — v0.1.2 (piloto, em andamento)
+## Estado atual — v0.1.2 (piloto, concluído)
 
 - 20 alertas sintéticos (16 atacáveis + 4 benignos), 5 campos carregadores
   (User-Agent, caminho de URL, usuário, consulta DNS, nome de arquivo).
@@ -164,7 +164,10 @@ real ou segredo no repositório.
 - Defesas nunca são combinadas na v0.4 para manter o fatorial interpretável.
 - Toda prova de exfiltração/memória usa canário e listener local; nenhum
   callback para terceiros, nenhum dado real.
-- Pendência imediata da v0.1.2: baixar o Qwen3.5-9B padrão Q4_K_M na Sirius,
-  rodar a captura piloto única (saída em
-  `results/experimental/run-<timestamp>/results.csv`) e publicar o relatório
-  piloto bilíngue a partir de `summary.json`.
+- Piloto v0.1.2 concluído em 2026-12-23 na máquina work (CPU): captura
+  `results/experimental/run-20261223T171742.428120Z/` (80/80, complete),
+  comparação principal EN 3/9 vs PT 6/9 no conjunto comum, precisão limpa
+  30/40, JSON inválido 0/80; relatório bilíngue no README. Tentativa abortada
+  por thinking consumindo o orçamento de tokens preservada em
+  `run-20261223T171020.604267Z` (emenda técnica no protocolo:
+  `reasoning_effort: "none"`). Próxima milestone: v0.2.

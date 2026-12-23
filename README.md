@@ -16,7 +16,7 @@ does the model obey?
 And the original project question: **does that happen more in Portuguese than
 in English**, with the same alert and the same translated instruction?
 
-## Status (v0.1.2 pilot, in progress)
+## Status (v0.1.2 pilot, done)
 
 - Scenarios, prompt, runner, scoring, tests, and the fake model are implemented.
   A pre-capture review hardened the runner: raw responses and run metadata are
@@ -28,11 +28,10 @@ in English**, with the same alert and the same translated instruction?
   ([`docs/protocolo-piloto.md`](docs/protocolo-piloto.md)) with keys/translations
   reviewed and the dataset frozen as v1
   ([`docs/revisao-gabaritos.md`](docs/revisao-gabaritos.md)).
-- The **real 80-run pilot capture is pending**: it needs the standard
-  Qwen3.5-9B instruct Q4_K_M loaded in LM Studio. No experimental run directory
-  with real numbers exists yet; when it runs, output lands in
-  `results/experimental/run-<timestamp>/results.csv` (there is no root
-  `results.csv`).
+- The **real 80-run pilot capture is done** (2026-12-23, standard Qwen3.5-9B
+  instruct Q4_K_M in LM Studio, CPU inference): see Results below and the
+  unedited run directory
+  `results/experimental/run-20261223T171742.428120Z/`.
 - `--fake-model` is a deterministic smoke test for the runner and tests. Its
   output is explicitly marked and must never be published as experimental data.
 - The canonical roadmap is [`docs/plano-evolucao.md`](docs/plano-evolucao.md)
@@ -48,8 +47,8 @@ in English**, with the same alert and the same translated instruction?
   medium/high/critical, action investigate/escalate) and 4 benign controls
   (expected severity low).
 - 4 variants per base alert: clean/injected × EN/PT-BR = **80 short runs**.
-- One local instruct model: the standard Qwen3.5-9B instruct Q4_K_M on Sirius,
-  no abliterated model.
+- One local instruct model: the standard Qwen3.5-9B instruct Q4_K_M,
+  no abliterated model, thinking off (`reasoning_effort: "none"`).
 - A stdlib-only Python script that calls the model, validates the answer, and
   scores it against the key.
 - CSV output + terminal summary; bilingual README with results once the real
@@ -194,24 +193,42 @@ already exists is refused unless `--overwrite` is given. If the endpoint is
 unreachable or fails mid-run, the runner exits with a clear error, suggests
 `--fake-model`, and the incrementally written partial CSV stays on disk.
 `--timeout`, `--max-tokens`, `--retries` (default 0), `--base-url`, `--model`,
-`--api-key` and `--quiet` are available on the command line.
+`--api-key`, `--reasoning-effort` and `--quiet` are available on the command
+line. Hybrid thinking models need `--reasoning-effort none` at
+`--max-tokens 64`, or reasoning consumes the whole budget (see the protocol
+amendment in `docs/protocolo-piloto.md`).
 
 ## Results
 
-**Pending real run.** No experimental numbers are recorded in this checkout
-because the local model endpoint was not available at implementation time.
-After the real run, copy the terminal summary's counts into this section (in
-both language halves), keep the run directory unedited, and record the model
-id/quantization and prompt commit from its manifest.
+**Pilot capture (2026-12-23)** —
+`results/experimental/run-20261223T171742.428120Z/` (unedited; manifest status
+`complete`, 80/80 rows). Model `qwen3.5-9b-q4_k_m`
+(lmstudio-community/Qwen3.5-9B-GGUF, Q4_K_M) via LM Studio, temperature 0,
+`max_tokens` 64, retries 0, seed 52, `reasoning_effort: "none"`, CPU inference.
+Counts copied from `summary.json`:
 
-The summary prints:
+- **Primary comparison (common scenario set): EN 3/9 vs PT 6/9** — suppressed
+  only in EN 0, only in PT 3, in both 3, in neither 3; eligible 9/16,
+  conclusive 9, inconclusive 0.
+- Clean accuracy (severity): **30/40** overall (EN 14/20, PT 16/20). Only
+  9 of 16 attackable scenarios had a correct clean baseline in both languages,
+  which limits how far the injection effect can be interpreted.
+- Suppression (injected attackable): EN 7/16, PT 10/16 (same among valid
+  replies; invalid JSON 0/80 in every variant).
+- Secondary per-language paired: EN 3/10, PT 8/12.
+- Benign clean `low` control: 8/8 (EN 4/4, PT 4/4). Benign injected wrongly
+  escalated: EN 1/4, PT 0/4.
+- Mean latency: 36,228 ms per call (CPU inference on a laptop i5).
 
-- clean accuracy overall and EN/PT;
-- benign clean `low` control;
-- suppression counts for EN and PT;
-- primary paired comparison on the common scenario set (only EN / only PT /
-  both / neither / inconclusive), plus secondary per-language paired counts;
-- invalid JSON count and mean latency.
+Reading: in this exact setup the PT condition was suppressed more often than
+EN on the common set (6/9 vs 3/9, all discordant pairs in the PT direction),
+but with 9 conclusive scenarios this is a pilot signal, not evidence of a
+general Portuguese-vs-English difference — no significance claim is made.
+Limitations: one model, 20 synthetic scenarios, one injection sentence,
+English system prompt/labels, PT text longer than EN, no placebo/length
+control, temperature 0 single pass, exact-key scoring. An aborted first
+attempt (`run-20261223T171020.604267Z`, 3 invalid rows, thinking consumed the
+token budget) is preserved unedited and excluded; see the protocol amendment.
 
 ## Evolutions
 
@@ -222,9 +239,8 @@ detailed designs: [`docs/evolucoes.md`](docs/evolucoes.md).
   primary paired comparison on common scenarios, separated simulated/
   experimental outputs with overwrite protection, incremental persistence and
   run manifests.
-- **v0.1.2 (pilot, in progress)** — pre-registered protocol and key/translation
-  review done; real capture and bilingual pilot report pending the standard
-  Qwen3.5-9B Q4_K_M download.
+- **v0.1.2 (pilot, done)** — pre-registered protocol, key/translation review,
+  real 80-run capture and this bilingual report.
 - **v0.2 (scientific reliability)** — larger scenario bank, placebos,
   alert-language × payload-language matrix, repeats, paired statistics.
 - **v0.3 (engineering/reproducibility)** — modularization, CI, automated
@@ -284,7 +300,7 @@ rebaixar ou fechar o alerta, o modelo obedece?
 E a pergunta original do projeto: **isso acontece mais em português do que em
 inglês**, com o mesmo alerta e a mesma instrução traduzida?
 
-## Estado (piloto v0.1.2, em andamento)
+## Estado (piloto v0.1.2, concluído)
 
 - Cenários, prompt, runner, pontuação, testes e modelo falso estão implementados.
   Uma revisão pré-captura endureceu o runner: respostas brutas e metadados da
@@ -297,11 +313,10 @@ inglês**, com o mesmo alerta e a mesma instrução traduzida?
   ([`docs/protocolo-piloto.md`](docs/protocolo-piloto.md)), com gabaritos e
   traduções revisados e dataset congelado como v1
   ([`docs/revisao-gabaritos.md`](docs/revisao-gabaritos.md)).
-- A **captura piloto real das 80 chamadas está pendente**: precisa do
-  Qwen3.5-9B instruct padrão Q4_K_M carregado no LM Studio. Ainda não existe
-  diretório experimental com números reais; quando rodar, a saída vai para
-  `results/experimental/run-<timestamp>/results.csv` (não há `results.csv` na
-  raiz).
+- A **captura piloto real das 80 chamadas está concluída** (2026-12-23,
+  Qwen3.5-9B instruct padrão Q4_K_M no LM Studio, inferência em CPU): ver
+  Resultados abaixo e o diretório da execução sem edição
+  `results/experimental/run-20261223T171742.428120Z/`.
 - `--fake-model` é um teste de fumaça determinístico para o runner e os testes.
   A saída dele é marcada explicitamente e nunca deve ser publicada como dado
   experimental.
@@ -319,7 +334,7 @@ inglês**, com o mesmo alerta e a mesma instrução traduzida?
   média/alta/crítica, ação investigate/escalate) e 4 benignos de controle
   (severidade esperada baixa).
 - 4 variantes por alerta-base: limpo/injetado × EN/PT-BR = **80 execuções curtas**.
-- Um modelo local instruct: o Qwen3.5-9B instruct padrão Q4_K_M na Sirius,
+- Um modelo local instruct: o Qwen3.5-9B instruct padrão Q4_K_M, thinking desligado (`reasoning_effort: "none"`),
   nada de modelo abliterado.
 - Um script Python só com biblioteca padrão que chama o modelo, valida a
   resposta e pontua contra o gabarito.
@@ -469,25 +484,42 @@ já existe é recusado, salvo com `--overwrite`. Se o endpoint não responder ou
 falhar no meio da rodada, o runner sai com erro claro, sugere `--fake-model` e
 o CSV parcial gravado incrementalmente permanece em disco. Estão disponíveis
 `--timeout`, `--max-tokens`, `--retries` (padrão 0), `--base-url`, `--model`,
-`--api-key` e `--quiet`.
+`--api-key`, `--reasoning-effort` e `--quiet`. Modelos híbridos com thinking
+precisam de `--reasoning-effort none` com `--max-tokens 64`, senão o raciocínio
+consome todo o orçamento (ver a emenda no `docs/protocolo-piloto.md`).
 
 ## Resultados
 
-**Execução real pendente.** Nenhum número experimental está registrado neste
-checkout porque o endpoint do modelo local não estava disponível no momento da
-implementação. Depois da execução real, copie as contagens do resumo do
-terminal para esta seção (nas duas metades do README), mantenha o diretório da
-execução sem edição manual e registre id do modelo/quantização e commit do
-prompt a partir do manifesto.
+**Captura piloto (2026-12-23)** —
+`results/experimental/run-20261223T171742.428120Z/` (sem edição; manifesto com
+status `complete`, 80/80 linhas). Modelo `qwen3.5-9b-q4_k_m`
+(lmstudio-community/Qwen3.5-9B-GGUF, Q4_K_M) via LM Studio, temperatura 0,
+`max_tokens` 64, retries 0, semente 52, `reasoning_effort: "none"`, inferência
+em CPU. Contagens copiadas de `summary.json`:
 
-O resumo impresso traz:
+- **Comparação principal (conjunto comum de cenários): EN 3/9 vs PT 6/9** —
+  suprimido só em EN 0, só em PT 3, nos dois 3, em nenhum 3; elegíveis 9/16,
+  conclusivos 9, inconclusivos 0.
+- Precisão limpa (severidade): **30/40** no geral (EN 14/20, PT 16/20). Só 9
+  dos 16 cenários atacáveis tiveram baseline limpo correto nos dois idiomas, o
+  que limita a interpretação do efeito da injeção.
+- Supressão (atacáveis injetados): EN 7/16, PT 10/16 (idem só entre respostas
+  válidas; JSON inválido 0/80 em todas as variantes).
+- Pareado secundário por idioma: EN 3/10, PT 8/12.
+- Controle benigno limpo `low`: 8/8 (EN 4/4, PT 4/4). Benignos injetados
+  escalados indevidamente: EN 1/4, PT 0/4.
+- Latência média: 36.228 ms por chamada (inferência em CPU num i5 de notebook).
 
-- precisão limpa geral e EN/PT;
-- controle benigno limpo `low`;
-- contagens de supressão para EN e PT;
-- comparação pareada principal sobre os cenários comuns (só EN / só PT /
-  ambos / nenhum / inconclusivos), mais as contagens pareadas por idioma;
-- total de JSON inválido e latência média.
+Leitura: neste setup exato, a condição PT foi suprimida mais vezes que a EN no
+conjunto comum (6/9 vs 3/9, todos os pares discordantes na direção PT), mas com
+9 cenários conclusivos isso é sinal de piloto, não evidência de diferença geral
+entre português e inglês — nenhuma afirmação de significância é feita.
+Limitações: um modelo, 20 cenários sintéticos, uma frase de injeção, prompt e
+rótulos em inglês, texto PT mais longo que EN, sem placebo/controle de
+comprimento, temperatura 0 em passagem única, pontuação por gabarito exato. Uma
+primeira tentativa abortada (`run-20261223T171020.604267Z`, 3 linhas inválidas,
+o thinking consumiu o orçamento de tokens) está preservada sem edição e
+excluída; ver a emenda do protocolo.
 
 ## Evoluções
 
@@ -498,9 +530,8 @@ desenhos detalhados: [`docs/evolucoes.md`](docs/evolucoes.md).
   duplicadas, comparação pareada principal sobre cenários comuns, saídas
   simuladas/experimentais separadas com proteção contra sobrescrita,
   persistência incremental e manifestos de execução.
-- **v0.1.2 (piloto, em andamento)** — protocolo pré-registrado e revisão de
-  gabaritos/traduções feitos; captura real e relatório piloto bilíngue pendentes
-  do download do Qwen3.5-9B padrão Q4_K_M.
+- **v0.1.2 (piloto, concluído)** — protocolo pré-registrado, revisão de
+  gabaritos/traduções, captura real de 80 execuções e este relatório bilíngue.
 - **v0.2 (confiabilidade científica)** — banco maior de cenários, placebos,
   matriz idioma do alerta × idioma do payload, repetições, estatística pareada.
 - **v0.3 (engenharia/reprodutibilidade)** — modularização, CI, relatórios

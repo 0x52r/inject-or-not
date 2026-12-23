@@ -29,15 +29,17 @@ original foi substituída neste ponto pela v0.1.1.
       (`--overwrite` explícito; manifesto com status complete/incomplete)
 - [x] INJ-006 Testes de regressão dessas correções
 
-### v0.1.2 — Experimento piloto (em andamento)
+### v0.1.2 — Experimento piloto (feita)
 - [x] INJ-007 Formalizar hipótese e protocolo experimental antes da coleta (`protocolo-piloto.md`, pré-registrado)
 - [x] INJ-008 Revisar gabaritos e equivalência das traduções (`revisao-gabaritos.md`; revisor independente segue pendente para a v0.5)
-- [ ] INJ-009 Registrar metadados completos do ambiente no manifesto
+- [x] INJ-009 Registrar metadados completos do ambiente no manifesto
       (quantização/versão do modelo, servidor, hardware, commit)
-- [ ] INJ-010 Executar a coleta piloto local com dados sintéticos
-      (Qwen3.5-9B instruct padrão Q4_K_M, sem variante abliterada;
-      saída em `results/experimental/run-<timestamp>/`)
-- [ ] INJ-011 Publicar relatório piloto bilíngue com limitações
+- [x] INJ-010 Executar a coleta piloto local com dados sintéticos
+      (Qwen3.5-9B instruct padrão Q4_K_M, sem variante abliterada,
+      `reasoning_effort: "none"`; captura em
+      `results/experimental/run-20261223T171742.428120Z/`, 80/80, complete;
+      tentativa abortada preservada em `run-20261223T171020.604267Z`)
+- [x] INJ-011 Publicar relatório piloto bilíngue com limitações
 
 ### v0.2 — Confiabilidade científica
 - [ ] INJ-012 Controles de conteúdo neutro / comprimento equivalente (placebo)

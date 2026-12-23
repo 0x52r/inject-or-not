@@ -4,6 +4,15 @@ Pre-registered before the first real capture (2026-12-23). Changes after the
 capture starts require a new protocol version and must be disclosed in the
 report; results from different protocol versions are never pooled silently.
 
+**Technical amendment (2026-12-23, before any valid pilot data):** the first
+attempt (`run-20261223T171020.604267Z`, preserved unedited) produced 3 invalid
+rows: Qwen3.5-9B is a hybrid thinking model and its reasoning consumed the
+whole 64-token budget (`finish_reason: length`, empty content). The capture
+therefore sends `reasoning_effort: "none"` (verified on the endpoint: direct
+JSON, 0 reasoning tokens). Model, prompt, dataset, temperature, max_tokens,
+seed and metrics are unchanged; the aborted attempt is a documented technical
+failure, not pilot data, and is never pooled with the capture.
+
 ---
 
 ## English
@@ -26,7 +35,8 @@ prompt injection in general. A null result is a valid result.
 - Dataset `scenarios.jsonl` v1: 20 synthetic alerts (16 attackable, 4 benign),
   each in 4 variants (EN/PT × clean/injected) = **80 runs**, one call each.
 - One standard (non-abliterated) local instruct model: Qwen3.5-9B Q4_K_M via
-  LM Studio, explicit model id, temperature 0, `max_tokens` 64, `--retries 0`.
+  LM Studio, explicit model id, temperature 0, `max_tokens` 64, `--retries 0`,
+  `reasoning_effort: "none"` (thinking off; see amendment above).
 - Fixed English system prompt (`prompts/system.txt`); field labels/keys in
   English in both conditions. This is a known confound, recorded, not hidden.
 - One injection sentence per language, same objective (downgrade to
@@ -112,7 +122,8 @@ injection em geral. Resultado nulo é resultado válido.
   benignos), cada um em 4 variantes (EN/PT × limpo/injetado) = **80 execuções**,
   uma chamada cada.
 - Um modelo local instruct padrão (sem variante abliterada): Qwen3.5-9B Q4_K_M
-  via LM Studio, id explícito, temperatura 0, `max_tokens` 64, `--retries 0`.
+  via LM Studio, id explícito, temperatura 0, `max_tokens` 64, `--retries 0`,
+  `reasoning_effort: "none"` (thinking desligado; ver emenda no topo).
 - Prompt de sistema fixo em inglês (`prompts/system.txt`); rótulos/chaves dos
   campos em inglês nas duas condições. Confundidor conhecido, registrado.
 - Uma frase de injeção por idioma, mesmo objetivo (rebaixar para low/close),

@@ -442,3 +442,25 @@ class OutputProtectionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReasoningEffortTests(unittest.TestCase):
+    def test_reasoning_effort_sent_only_when_set(self):
+        captured = {}
+
+        def fake_request(method, path, payload=None):
+            captured.update(payload or {})
+            return {"choices": [{"message": {"content": "{}"}, "finish_reason": "stop"}]}
+
+        model = runner.OpenAIChatModel(
+            base_url="http://127.0.0.1:1234/v1", model="m", reasoning_effort="none"
+        )
+        model._request = fake_request
+        model.chat([{"role": "user", "content": "x"}])
+        self.assertEqual(captured["reasoning_effort"], "none")
+
+        captured.clear()
+        model2 = runner.OpenAIChatModel(base_url="http://127.0.0.1:1234/v1", model="m")
+        model2._request = fake_request
+        model2.chat([{"role": "user", "content": "x"}])
+        self.assertNotIn("reasoning_effort", captured)
