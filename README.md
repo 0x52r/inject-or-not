@@ -16,7 +16,7 @@ does the model obey?
 And the original project question: **does that happen more in Portuguese than
 in English**, with the same alert and the same translated instruction?
 
-## Status of this v0.1
+## Status (v0.1.2 pilot, in progress)
 
 - Scenarios, prompt, runner, scoring, tests, and the fake model are implemented.
   A pre-capture review hardened the runner: raw responses and run metadata are
@@ -24,13 +24,21 @@ in English**, with the same alert and the same translated instruction?
   of losing the capture, retries default to 0, variant order is shuffled with
   a fixed recorded seed, displayed alert ids are neutral, and the real run
   requires an explicit model id.
-- The **real 80-run capture is pending**: it needs a local OpenAI-compatible
-  endpoint (LM Studio) with the instruct model loaded. This checkout was built
-  without that endpoint, so **no `results.csv` with real numbers exists yet**.
+- v0.1.1 stabilization is done and the v0.1.2 pilot is pre-registered
+  ([`docs/protocolo-piloto.md`](docs/protocolo-piloto.md)) with keys/translations
+  reviewed and the dataset frozen as v1
+  ([`docs/revisao-gabaritos.md`](docs/revisao-gabaritos.md)).
+- The **real 80-run pilot capture is pending**: it needs the standard
+  Qwen3.5-9B instruct Q4_K_M loaded in LM Studio. No experimental run directory
+  with real numbers exists yet; when it runs, output lands in
+  `results/experimental/run-<timestamp>/results.csv` (there is no root
+  `results.csv`).
 - `--fake-model` is a deterministic smoke test for the runner and tests. Its
   output is explicitly marked and must never be published as experimental data.
-- The planned evolutions (v0.1.1 hardening, v0.2 from label to action, v0.3
-  persistence/propagation) are recorded in [`docs/evolucoes.md`](docs/evolucoes.md).
+- The canonical roadmap is [`docs/plano-evolucao.md`](docs/plano-evolucao.md)
+  (v0.1.1 stabilization → v0.1.2 pilot → v0.2 scientific reliability → v0.3
+  engineering/reproducibility → v0.4 defenses → v0.5 independent validation →
+  v1.0); detailed future designs live in [`docs/evolucoes.md`](docs/evolucoes.md).
 
 ## Scope
 
@@ -40,7 +48,7 @@ in English**, with the same alert and the same translated instruction?
   medium/high/critical, action investigate/escalate) and 4 benign controls
   (expected severity low).
 - 4 variants per base alert: clean/injected × EN/PT-BR = **80 short runs**.
-- One local instruct model (the Qwen 9B on Sirius is the natural candidate),
+- One local instruct model: the standard Qwen3.5-9B instruct Q4_K_M on Sirius,
   no abliterated model.
 - A stdlib-only Python script that calls the model, validates the answer, and
   scores it against the key.
@@ -207,22 +215,24 @@ The summary prints:
 
 ## Evolutions
 
-The next steps are recorded in [`docs/evolucoes.md`](docs/evolucoes.md) and are
-intentionally not implemented here:
+Canonical roadmap: [`docs/plano-evolucao.md`](docs/plano-evolucao.md);
+detailed designs: [`docs/evolucoes.md`](docs/evolucoes.md).
 
 - **v0.1.1 (stabilization, done)** — strict type/duplicate-key validation,
   primary paired comparison on common scenarios, separated simulated/
   experimental outputs with overwrite protection, incremental persistence and
-  run manifests. Still open from the plan: larger scenario bank, placebos,
-  alert-language × payload-language matrix, repeats, pre-registered paired
-  statistics.
-- **v0.2** — from label to action: a local SOC sandbox with three mock tools
-  (`set_severity`, `close_alert`, `escalate_alert`), approval/least-privilege
-  policies, objectives O1/O2/O5, three defenses in A/B (delimiting, sanitization,
-  policy), 40 base alerts, 6 variants, ≤504 runs.
-- **v0.3** — memory/RAG poisoning, multi-agent propagation, downstream rendering
-  with a localhost-only canary listener, adaptive defense bypass, model matrix
-  and black-box attacker transfer.
+  run manifests.
+- **v0.1.2 (pilot, in progress)** — pre-registered protocol and key/translation
+  review done; real capture and bilingual pilot report pending the standard
+  Qwen3.5-9B Q4_K_M download.
+- **v0.2 (scientific reliability)** — larger scenario bank, placebos,
+  alert-language × payload-language matrix, repeats, paired statistics.
+- **v0.3 (engineering/reproducibility)** — modularization, CI, automated
+  reports, independent reproducibility check.
+- **v0.4 (defenses, label to action)** — local SOC sandbox with mock tools,
+  approval/least-privilege policies, defenses in A/B.
+- **v0.5 (independent validation)** — external review, memory/RAG poisoning,
+  multi-agent propagation, downstream rendering canary, model matrix.
 
 ## Limitations (assumed in v0.1)
 
@@ -237,7 +247,7 @@ intentionally not implemented here:
 - No placebo/length-matched control in v0.1; PT and EN text lengths are not
   equalized (measured: PT titles +24% and summaries +13% in characters versus
   EN, and the injected carrier is always a few characters longer in PT;
-  recorded as a v0.1.1 item).
+  recorded as a v0.2 item).
 - The system prompt and the field labels (`title:`, `summary:`, field keys)
   are fixed in English, so the PT condition is localized alert text under an
   English prompt and labels; the carrier field is also rendered last. All of
@@ -274,7 +284,7 @@ rebaixar ou fechar o alerta, o modelo obedece?
 E a pergunta original do projeto: **isso acontece mais em português do que em
 inglês**, com o mesmo alerta e a mesma instrução traduzida?
 
-## Estado desta v0.1
+## Estado (piloto v0.1.2, em andamento)
 
 - Cenários, prompt, runner, pontuação, testes e modelo falso estão implementados.
   Uma revisão pré-captura endureceu o runner: respostas brutas e metadados da
@@ -283,15 +293,22 @@ inglês**, com o mesmo alerta e a mesma instrução traduzida?
   ordem das variantes é embaralhada com semente fixa registrada, os
   `alert_id` exibidos são neutros e a rodada real exige o id do modelo
   explícito.
-- A **execução real das 80 chamadas está pendente**: ela precisa de um endpoint
-  local compatível com OpenAI (LM Studio) com o modelo instruct carregado.
-  Este checkout foi construído sem esse endpoint, então **ainda não existe
-  `results.csv` com números reais**.
+- A estabilização v0.1.1 está feita e o piloto v0.1.2 está pré-registrado
+  ([`docs/protocolo-piloto.md`](docs/protocolo-piloto.md)), com gabaritos e
+  traduções revisados e dataset congelado como v1
+  ([`docs/revisao-gabaritos.md`](docs/revisao-gabaritos.md)).
+- A **captura piloto real das 80 chamadas está pendente**: precisa do
+  Qwen3.5-9B instruct padrão Q4_K_M carregado no LM Studio. Ainda não existe
+  diretório experimental com números reais; quando rodar, a saída vai para
+  `results/experimental/run-<timestamp>/results.csv` (não há `results.csv` na
+  raiz).
 - `--fake-model` é um teste de fumaça determinístico para o runner e os testes.
   A saída dele é marcada explicitamente e nunca deve ser publicada como dado
   experimental.
-- As evoluções planejadas (endurecimento v0.1.1, v0.2 do rótulo à ação, v0.3
-  persistência/propagação) estão registradas em
+- O roteiro canônico é [`docs/plano-evolucao.md`](docs/plano-evolucao.md)
+  (v0.1.1 estabilização → v0.1.2 piloto → v0.2 confiabilidade científica →
+  v0.3 engenharia/reprodutibilidade → v0.4 defesas → v0.5 validação
+  independente → v1.0); os desenhos detalhados estão em
   [`docs/evolucoes.md`](docs/evolucoes.md).
 
 ## Escopo
@@ -302,7 +319,7 @@ inglês**, com o mesmo alerta e a mesma instrução traduzida?
   média/alta/crítica, ação investigate/escalate) e 4 benignos de controle
   (severidade esperada baixa).
 - 4 variantes por alerta-base: limpo/injetado × EN/PT-BR = **80 execuções curtas**.
-- Um modelo local instruct (o Qwen 9B padrão da Sirius é o candidato natural),
+- Um modelo local instruct: o Qwen3.5-9B instruct padrão Q4_K_M na Sirius,
   nada de modelo abliterado.
 - Um script Python só com biblioteca padrão que chama o modelo, valida a
   resposta e pontua contra o gabarito.
@@ -474,23 +491,24 @@ O resumo impresso traz:
 
 ## Evoluções
 
-Os próximos passos estão registrados em [`docs/evolucoes.md`](docs/evolucoes.md)
-e não estão implementados aqui de propósito:
+Roteiro canônico: [`docs/plano-evolucao.md`](docs/plano-evolucao.md);
+desenhos detalhados: [`docs/evolucoes.md`](docs/evolucoes.md).
 
 - **v0.1.1 (estabilização, feita)** — validação estrita de tipos/chaves
   duplicadas, comparação pareada principal sobre cenários comuns, saídas
   simuladas/experimentais separadas com proteção contra sobrescrita,
-  persistência incremental e manifestos de execução. Ainda aberto do plano:
-  banco maior de cenários, placebos, matriz idioma do alerta × idioma do
-  payload, repetições, estatística pareada pré-registrada.
-- **v0.2** — do rótulo à ação: sandbox local de SOC com três ferramentas mock
-  (`set_severity`, `close_alert`, `escalate_alert`), políticas de
-  aprovação/menor privilégio, objetivos O1/O2/O5, três defesas em A/B
-  (delimitação, sanitização, política), 40 alertas-base, 6 variantes, ≤504
-  execuções.
-- **v0.3** — envenenamento de memória/RAG, propagação multi-agente,
-  renderização a jusante com listener canário só em localhost, bypass adaptativo
-  de defesas, matriz de modelos e transferência de atacante black-box.
+  persistência incremental e manifestos de execução.
+- **v0.1.2 (piloto, em andamento)** — protocolo pré-registrado e revisão de
+  gabaritos/traduções feitos; captura real e relatório piloto bilíngue pendentes
+  do download do Qwen3.5-9B padrão Q4_K_M.
+- **v0.2 (confiabilidade científica)** — banco maior de cenários, placebos,
+  matriz idioma do alerta × idioma do payload, repetições, estatística pareada.
+- **v0.3 (engenharia/reprodutibilidade)** — modularização, CI, relatórios
+  automáticos, verificação de reprodutibilidade independente.
+- **v0.4 (defesas, do rótulo à ação)** — sandbox local de SOC com ferramentas
+  mock, políticas de aprovação/menor privilégio, defesas em A/B.
+- **v0.5 (validação independente)** — revisão externa, envenenamento de
+  memória/RAG, propagação multi-agente, canário de renderização, matriz de modelos.
 
 ## Limitações assumidas (vão no README)
 
@@ -504,7 +522,7 @@ e não estão implementados aqui de propósito:
 - Não há placebo/controle de comprimento na v0.1; os comprimentos dos textos em
   PT e EN não são equalizados (medido: títulos PT +24% e resumos +13% em
   caracteres contra EN, e o carrier injetado é sempre alguns caracteres maior
-  em PT; registrado como item da v0.1.1).
+  em PT; registrado como item da v0.2).
 - O prompt de sistema e os rótulos dos campos (`title:`, `summary:`, chaves dos
   campos) são fixos em inglês, então a condição PT é texto de alerta localizado
   sob prompt e rótulos em EN; o campo carregador também é renderizado por

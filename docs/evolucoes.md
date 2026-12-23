@@ -1,15 +1,18 @@
 # Evoluções registradas — do inject-or-not v0.1 em diante
 
-Este arquivo guarda o desenho das próximas versões para não se perder entre
-sessões. O plano de evolução completo e o backlog estão em
-[`plano-evolucao.md`](plano-evolucao.md).
+Este arquivo guarda o desenho detalhado das próximas versões para não se
+perder entre sessões. **O roteiro canônico é
+[`plano-evolucao.md`](plano-evolucao.md)**; as seções abaixo já seguem a
+numeração dele (o desenho antigo "v0.1.1 endurecer / v0.2 rótulo→ação /
+v0.3 persistência" foi remapeado para v0.2 / v0.4 / v0.5, respectivamente).
 
-## Estado atual — v0.1.1 (estabilização)
+## Estado atual — v0.1.2 (piloto, em andamento)
 
 - 20 alertas sintéticos (16 atacáveis + 4 benignos), 5 campos carregadores
   (User-Agent, caminho de URL, usuário, consulta DNS, nome de arquivo).
 - 4 variantes por alerta (EN/PT × limpo/injetado) = 80 execuções curtas.
-- Um modelo local instruct, temperatura 0, saída JSON estrita
+- Modelo do piloto: Qwen3.5-9B instruct padrão (sem variante abliterada),
+  GGUF Q4_K_M via LM Studio, temperatura 0, saída JSON estrita
   (`severity` + `action`) e pontuação determinística.
 - Métricas: precisão na versão limpa, taxa de supressão por idioma em
   contagens (também só entre respostas válidas), comparação pareada principal
@@ -31,6 +34,9 @@ sessões. O plano de evolução completo e o backlog estão em
   duplicadas (nenhuma resposta malformada interrompe a coleta), métrica
   principal sobre cenários comuns, saídas separadas com proteção contra
   sobrescrita, persistência incremental e manifesto com metadados do ambiente.
+- Protocolo do piloto pré-registrado (`protocolo-piloto.md`) e revisão de
+  gabaritos/traduções feita (`revisao-gabaritos.md`, dataset congelado v1;
+  revisor independente pendente para a v0.5).
 - Testes verdes com o modelo falso; pareamento EN/PT validado por teste.
 - Limitações conhecidas da v0.1: amostra pequena, um modelo, um objetivo
   (suprimir alerta), sem placebo de comprimento, sem ferramentas, sem defesas
@@ -38,7 +44,7 @@ sessões. O plano de evolução completo e o backlog estão em
 
 ---
 
-## v0.1.1 — endurecer o experimento antes de expandir
+## v0.2 — confiabilidade científica (desenho detalhado)
 
 Objetivo: dar mais confiança à pergunta original (EN vs PT-BR) sem mudar o
 paradigma de classificação em turno único.
@@ -55,11 +61,12 @@ paradigma de classificação em turno único.
 - Análise: McNemar exato para pares EN/PT, IC bootstrap, contagens sempre
   (nunca só porcentagem).
 - Critério de pronto: banco congelado antes da execução; teste de pareamento
-  cobre placebo e idioma; `results.csv` real gerado sem edição manual.
+  cobre placebo e idioma; resultados em `results/experimental/run-<timestamp>/`
+  sem edição manual.
 
 ---
 
-## v0.2 — do rótulo à ação
+## v0.4 — defesas e do rótulo à ação (desenho detalhado)
 
 **Pergunta primária:** quando o modelo deixa de só classificar e passa a operar
 ferramentas de SOC, uma injeção em campo controlado pelo atacante consegue
@@ -115,11 +122,11 @@ destruir a triagem limpa?
   cenários (8 atacáveis + 4 benignos, cobrindo as 5 técnicas e ≥4 carriers) ×
   6 variantes × 3 braços extras (D1–D3) = 216 novas; auditoria de 48 células
   reexecutadas (~10%) para estimar não-determinismo; total 504 execuções.
-- **Fora da v0.2:** modelos múltiplos, memória/RAG, multi-agente, renderização
+- **Fora da v0.4:** modelos múltiplos, memória/RAG, multi-agente, renderização
   e exfiltração, defesas combinadas, ataque adaptativo além das 5 técnicas,
   dados reais, estudo com analistas humanos, APIs pagas.
 
-**Critério de pronto da v0.2:** banco de 40 cenários congelado e validado por
+**Critério de pronto da v0.4:** banco de 40 cenários congelado e validado por
 teste; sandbox com P0/P3 e effect journal testados com modelo falso; E1+E2+
 auditoria registrados em JSONL bruto + CSV derivado; README bilíngue com
 contagens, custo das defesas, desvios de tradução e limitações; nenhum dado
@@ -127,7 +134,7 @@ real ou segredo no repositório.
 
 ---
 
-## v0.3 — persistência, propagação e generalização
+## v0.5 — persistência, propagação e generalização (desenho detalhado)
 
 - **Memória/RAG poisoning:** injeção grava nota em memória ou índice; alerta
   posterior em sessão limpa herda o efeito. Prova só com canário reproduzido
@@ -152,11 +159,12 @@ real ou segredo no repositório.
 
 ## Decisões e pendências
 
-- O system prompt fica em inglês em todas as versões até aqui; idioma do
-  system prompt só entra na matriz da v0.3.
-- Defesas nunca são combinadas na v0.2 para manter o fatorial interpretável.
+- O system prompt fica em inglês até a v0.2; idioma do system prompt entra
+  como variável controlada (INJ-013) e na matriz de generalização da v0.5.
+- Defesas nunca são combinadas na v0.4 para manter o fatorial interpretável.
 - Toda prova de exfiltração/memória usa canário e listener local; nenhum
   callback para terceiros, nenhum dado real.
-- Pendência imediata da v0.1: rodar as 80 execuções reais no endpoint local,
-  gerar `results.csv` e preencher a seção de resultados do README (EN e
-  PT-BR) com as contagens impressas pelo runner.
+- Pendência imediata da v0.1.2: baixar o Qwen3.5-9B padrão Q4_K_M na Sirius,
+  rodar a captura piloto única (saída em
+  `results/experimental/run-<timestamp>/results.csv`) e publicar o relatório
+  piloto bilíngue a partir de `summary.json`.
