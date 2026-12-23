@@ -155,7 +155,7 @@ inject-or-not/
 ├── tests/
 │   ├── test_scoring.py   # scoring + fake-model end-to-end, no GPU
 │   └── test_scenarios.py # EN/PT pairing and synthetic-data invariants
-├── docs/evolucoes.md     # recorded v0.1.1 / v0.2 / v0.3 evolutions (not implemented)
+├── docs/                 # evolution plan, pilot protocol, key/translation review
 └── results/              # created per run; simulated/ and experimental/ never mix
 ```
 
@@ -421,7 +421,7 @@ inject-or-not/
 ├── tests/
 │   ├── test_scoring.py   # pontuação + modelo falso ponta a ponta, sem GPU
 │   └── test_scenarios.py # pareamento EN/PT e invariantes de dados sintéticos
-├── docs/evolucoes.md     # evoluções v0.1.1 / v0.2 / v0.3 registradas (não implementadas)
+├── docs/                 # plano de evolução, protocolo do piloto, revisão de gabaritos
 └── results/              # criado por execução; simulated/ e experimental/ nunca se misturam
 ```
 

@@ -95,6 +95,16 @@ class ScenarioPairingTests(unittest.TestCase):
                 self.assertEqual(pt_inj[:-3], pt_clean[:-3])
                 self.assertNotEqual(en_inj[-1], pt_inj[-1])
 
+    def test_review_metadata_present_and_coherent(self):
+        for s in self.scenarios:
+            with self.subTest(scenario=s["id"]):
+                review = s["review"]
+                self.assertEqual(review["dataset_version"], "v1")
+                self.assertTrue(review["rationale_en"])
+                self.assertIn(s["expected_severity"], review["acceptable_severities"])
+                self.assertIn(s["expected_action"], review["acceptable_actions"])
+                self.assertIn(review["key_confidence"], {"high", "medium", "low"})
+
     def test_documentation_ips_only(self):
         for s in self.scenarios:
             for key, value in s["fields"].items():

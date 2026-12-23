@@ -20,8 +20,8 @@ entre PT e EN", desde que o experimento sustente essa conclusão.
 - [x] INJ-006 Testes de regressão dessas correções
 
 ### v0.1.2 — Experimento piloto (próxima)
-- [ ] INJ-007 Formalizar hipótese e protocolo experimental antes da coleta
-- [ ] INJ-008 Revisar gabaritos e equivalência das traduções
+- [x] INJ-007 Formalizar hipótese e protocolo experimental antes da coleta (`protocolo-piloto.md`, pré-registrado)
+- [x] INJ-008 Revisar gabaritos e equivalência das traduções (`revisao-gabaritos.md`; revisor independente segue pendente para a v0.5)
 - [ ] INJ-009 Registrar metadados completos do ambiente no manifesto
       (quantização/versão do modelo, servidor, hardware, commit)
 - [ ] INJ-010 Executar a coleta piloto local com dados sintéticos

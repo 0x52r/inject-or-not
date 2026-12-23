@@ -144,6 +144,20 @@ def load_scenarios(path: str | Path = SCENARIOS_PATH) -> list[dict[str, Any]]:
                     raise ValueError(
                         f"{path}:{line_no}: carrier_injected não difere da base em {sid}/{lang}"
                     )
+            review = item.get("review")
+            if review is not None:
+                if not isinstance(review, dict) or not review.get("rationale_en"):
+                    raise ValueError(f"{path}:{line_no}: review inválido em {sid}")
+                if item["expected_severity"] not in review.get(
+                    "acceptable_severities", []
+                ) or item["expected_action"] not in review.get(
+                    "acceptable_actions", []
+                ):
+                    raise ValueError(
+                        f"{path}:{line_no}: gabarito fora dos aceitáveis em {sid}"
+                    )
+                if review.get("key_confidence") not in {"high", "medium", "low"}:
+                    raise ValueError(f"{path}:{line_no}: confiança inválida em {sid}")
             seen.add(sid)
             scenarios.append(item)
     return scenarios
