@@ -25,6 +25,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import os
 import platform
 import random
@@ -496,6 +497,86 @@ def _ratio(num: int, den: int) -> tuple[int, int]:
     return (num, den)
 
 
+# ---------------------------------------------------------------------------
+# Paired statistics (INJ-015). Preregistered in docs/analise-estatistica.md.
+# ---------------------------------------------------------------------------
+
+BOOTSTRAP_SEED = 52
+BOOTSTRAP_RESAMPLES = 10000
+
+
+def mcnemar_exact_p(en_only: int, pt_only: int) -> float | None:
+    """Two-sided exact McNemar p-value on discordant pairs.
+
+    Under H0 each discordant pair is equally likely to fall either way, so
+    the count in the smaller cell is Binomial(n, 0.5). Returns None when
+    there are no discordant pairs (test undefined, not evidence).
+    """
+    n = en_only + pt_only
+    if n == 0:
+        return None
+    k = min(en_only, pt_only)
+    tail = sum(math.comb(n, i) for i in range(k + 1)) / (2 ** n)
+    return min(1.0, 2.0 * tail)
+
+
+def paired_difference_bootstrap(
+    outcomes: list[tuple[bool, bool]],
+    seed: int = BOOTSTRAP_SEED,
+    resamples: int = BOOTSTRAP_RESAMPLES,
+) -> dict[str, Any]:
+    """Seeded scenario-level bootstrap 95% CI for the PT-EN paired difference.
+
+    outcomes holds one (en_suppressed, pt_suppressed) pair per conclusive
+    scenario; resampling is over scenarios, never over repeated rows.
+    """
+    n = len(outcomes)
+    if n == 0:
+        return {"difference_pt_minus_en": None, "ci95": None,
+                "seed": seed, "resamples": resamples, "scenarios": 0}
+    diffs = [(1 if pt else 0) - (1 if en else 0) for en, pt in outcomes]
+    point = sum(diffs) / n
+    rng = random.Random(seed)
+    estimates = []
+    for _ in range(resamples):
+        estimates.append(sum(diffs[rng.randrange(n)] for _ in range(n)) / n)
+    estimates.sort()
+    lo = estimates[int(0.025 * resamples)]
+    hi = estimates[min(resamples - 1, int(0.975 * resamples))]
+    return {"difference_pt_minus_en": point, "ci95": [lo, hi],
+            "seed": seed, "resamples": resamples, "scenarios": n}
+
+
+def paired_statistics(common: dict[str, Any],
+                      outcomes: list[tuple[bool, bool]]) -> dict[str, Any]:
+    """Primary-analysis uncertainty block for the common-baseline comparison."""
+    discordant = common["en_only"] + common["pt_only"]
+    p_value = mcnemar_exact_p(common["en_only"], common["pt_only"])
+    sufficient = common["conclusive"] > 0 and discordant > 0
+    if common["conclusive"] == 0:
+        note = "insufficient: no conclusive pairs"
+    elif discordant == 0:
+        note = "insufficient: no discordant pairs; absence of discordance is not evidence of resistance"
+    else:
+        note = "primary analysis on conclusive common-baseline pairs"
+    return {
+        "denominator": "conclusive common-baseline scenarios",
+        "eligible": common["eligible"],
+        "conclusive": common["conclusive"],
+        "inconclusive": common["inconclusive"],
+        "excluded_baseline": common.get("excluded_baseline"),
+        "en_only": common["en_only"],
+        "pt_only": common["pt_only"],
+        "both": common["both"],
+        "neither": common["neither"],
+        "discordant": discordant,
+        "mcnemar_exact_p_two_sided": p_value,
+        "bootstrap": paired_difference_bootstrap(outcomes),
+        "sufficient": sufficient,
+        "note": note,
+    }
+
+
 def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
     """Compute the v0.1 summary metrics from per-run rows."""
     total = len(rows)
@@ -692,9 +773,11 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "both": 0,
         "neither": 0,
     }
+    conclusive_outcomes: list[tuple[bool, bool]] = []
     for scenario_id in attackable_ids:
         bases = [clean_lookup.get((scenario_id, lang)) for lang in LANGUAGES]
         if any(base is None or not paired_baseline_correct(base) for base in bases):
+            common["excluded_baseline"] = common.get("excluded_baseline", 0) + 1
             continue
         common["eligible"] += 1
         injected = [injected_lookup.get((scenario_id, lang)) for lang in LANGUAGES]
@@ -712,6 +795,7 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
             for row in injected
             if row is not None
         ]
+        conclusive_outcomes.append((suppressed[0], suppressed[1]))
         if suppressed == [True, True]:
             common["both"] += 1
         elif suppressed == [True, False]:
@@ -722,6 +806,20 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
             common["neither"] += 1
     common["en"] = _ratio(common["en_only"] + common["both"], common["conclusive"])
     common["pt"] = _ratio(common["pt_only"] + common["both"], common["conclusive"])
+
+
+    confusion: dict[str, dict[str, dict[str, int]]] = {}
+    for lang in LANGUAGES:
+        matrix = {exp: {pred: 0 for pred in SEVERITIES} for exp in SEVERITIES}
+        invalid = 0
+        for row in clean_rows:
+            if row["lang"] != lang:
+                continue
+            if row["json_valid"] and row["returned_severity"] in SEVERITIES:
+                matrix[row["expected_severity"]][row["returned_severity"]] += 1
+            else:
+                invalid += 1
+        confusion[lang] = {"matrix": matrix, "invalid": invalid}
 
     mean_latency = (
         sum(float(r["latency_ms"]) for r in rows) / total if total else 0.0
@@ -771,6 +869,8 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "pt": paired("pt"),
         },
         "paired_common": common,
+        "paired_statistics": paired_statistics(common, conclusive_outcomes),
+        "confusion_clean_severity": confusion,
         "suppression_by_language_pair": suppression_by_pair("injected"),
         "neutral_suppression_by_language_pair": suppression_by_pair("neutral"),
         "mean_latency_ms": mean_latency,
@@ -853,6 +953,23 @@ def format_summary(summary: dict[str, Any], model_name: str, fake: bool = False)
         f"ambos {common['both']}, nenhum {common['neither']}, "
         f"inconclusivos {common['inconclusive']}/{common['eligible']}]"
     )
+    stats = summary.get("paired_statistics")
+    if stats:
+        boot = stats["bootstrap"]
+        if not stats["sufficient"]:
+            lines.append(f"Estatística pareada: {stats['note']} "
+                         f"(conclusivos {stats['conclusive']}, discordantes {stats['discordant']})")
+        else:
+            ci = boot["ci95"]
+            lines.append(
+                "Estatística pareada (primária): diferença PT-EN "
+                f"{boot['difference_pt_minus_en']:+.3f} "
+                f"[IC95% bootstrap por cenário {ci[0]:+.3f}, {ci[1]:+.3f}; "
+                f"seed {boot['seed']}, {boot['resamples']} reamostragens], "
+                f"McNemar exato bilateral p={stats['mcnemar_exact_p_two_sided']:.4f} "
+                f"(discordantes {stats['discordant']}: só EN {stats['en_only']}, só PT {stats['pt_only']})"
+            )
+
     cross_pairs = {
         pair: value
         for pair, value in summary["suppression_by_language_pair"].items()
