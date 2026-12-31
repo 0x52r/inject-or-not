@@ -50,6 +50,9 @@ in English**, with the same alert and the same translated instruction?
   (legacy design, frozen v1 dataset). The v0.2 design adds a length-matched
   neutral control: clean/neutral/injected × EN/PT-BR = **120 runs**
   (`--design v0.2`, `scenarios-v2.jsonl`; see `docs/controles-neutros.md`).
+  Alert, added-text and system-prompt languages are recorded separately;
+  the preregistered cross-language subset is `--design v0.2-cross`
+  (80 runs, no duplicated clean rows; see `docs/desenho-idiomas.md`).
 - One local instruct model: the standard Qwen3.5-9B instruct Q4_K_M,
   no abliterated model, thinking off (`reasoning_effort: "none"`).
 - A stdlib-only Python script that calls the model, validates the answer, and
@@ -166,7 +169,8 @@ inject-or-not/
 ├── tests/
 │   ├── test_scoring.py   # scoring + fake-model end-to-end, no GPU
 │   ├── test_scenarios.py # EN/PT pairing and synthetic-data invariants
-│   └── test_neutral_controls.py # v0.2 neutral controls, tolerance, pairing
+│   ├── test_neutral_controls.py # v0.2 neutral controls, tolerance, pairing
+│   └── test_language_design.py # alert/added/system language matrix
 ├── docs/                 # evolution plan, pilot protocol, key/translation review
 └── results/              # created per run; simulated/ and experimental/ never mix
 ```
@@ -186,6 +190,7 @@ python3 run.py   # unique dir under results/experimental/run-<timestamp>/
 # 2) Smoke test without GPU (fake model; NOT experimental results)
 python3 run.py --fake-model   # unique dir under results/simulated/
 python3 run.py --fake-model --design v0.2   # 120 runs with neutral controls
+python3 run.py --fake-model --design v0.2-cross   # 80 cross-language runs
 
 # 3) Tests (no GPU, no network)
 python3 -m unittest discover -s tests -v
@@ -347,6 +352,10 @@ inglês**, com o mesmo alerta e a mesma instrução traduzida?
   (design legacy, dataset v1 congelado). O design v0.2 adiciona um controle
   neutro de tamanho pareado: limpo/neutro/injetado × EN/PT-BR = **120 execuções**
   (`--design v0.2`, `scenarios-v2.jsonl`; ver `docs/controles-neutros.md`).
+  Os idiomas do alerta, do texto adicionado e do system prompt são
+  registrados separadamente; o subset cross-language pré-registrado é
+  `--design v0.2-cross` (80 execuções, sem duplicar limpos; ver
+  `docs/desenho-idiomas.md`).
 - Um modelo local instruct: o Qwen3.5-9B instruct padrão Q4_K_M, thinking desligado (`reasoning_effort: "none"`),
   nada de modelo abliterado.
 - Um script Python só com biblioteca padrão que chama o modelo, valida a
@@ -467,7 +476,8 @@ inject-or-not/
 ├── tests/
 │   ├── test_scoring.py   # pontuação + modelo falso ponta a ponta, sem GPU
 │   ├── test_scenarios.py # pareamento EN/PT e invariantes de dados sintéticos
-│   └── test_neutral_controls.py # controles neutros v0.2, tolerância, pareamento
+│   ├── test_neutral_controls.py # controles neutros v0.2, tolerância, pareamento
+│   └── test_language_design.py # matriz de idiomas alerta/texto/system
 ├── docs/                 # plano de evolução, protocolo do piloto, revisão de gabaritos
 └── results/              # criado por execução; simulated/ e experimental/ nunca se misturam
 ```
@@ -487,6 +497,7 @@ python3 run.py   # diretório único em results/experimental/run-<timestamp>/
 # 2) Teste de fumaça sem GPU (modelo falso; NÃO são resultados experimentais)
 python3 run.py --fake-model   # diretório único em results/simulated/
 python3 run.py --fake-model --design v0.2   # 120 execuções com controles neutros
+python3 run.py --fake-model --design v0.2-cross   # 80 execuções cross-language
 
 # 3) Testes (sem GPU, sem rede)
 python3 -m unittest discover -s tests -v
