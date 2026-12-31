@@ -166,7 +166,13 @@ inject-or-not/
 ├── scenarios-v2.jsonl    # schema v2: same alerts + length-matched neutral controls
 ├── scenarios-v2-50.jsonl # 50-case checkpoint (explicit --scenarios; see docs/dataset-50.md)
 ├── prompts/system.txt    # fixed system prompt (versioned)
-├── run.py                # model client, fake model, scoring, CSV, terminal summary
+├── run.py                # CLI entry point; re-exports the public names
+├── core.py               # shared constants: paths, vocabularies, design cells
+├── scenarios.py          # scenario loading/validation, variant generation
+├── scoring.py            # pure scoring/statistics/reporting (no file/network)
+├── models.py             # fake model + OpenAI-compatible client
+├── artifacts.py          # incremental CSV, JSON, run dirs, hashes
+├── runner.py             # experiment execution + repeatability sample
 ├── tests/
 │   ├── test_scoring.py   # scoring + fake-model end-to-end, no GPU
 │   ├── test_scenarios.py # EN/PT pairing and synthetic-data invariants
@@ -478,7 +484,13 @@ inject-or-not/
 ├── scenarios-v2.jsonl    # schema v2: mesmos alertas + controles neutros pareados
 ├── scenarios-v2-50.jsonl # checkpoint de 50 casos (--scenarios explícito; ver docs/dataset-50.md)
 ├── prompts/system.txt    # prompt de sistema fixo (versionado)
-├── run.py                # cliente do modelo, modelo falso, pontuação, CSV e resumo
+├── run.py                # entry point da CLI; re-exporta os nomes públicos
+├── core.py               # constantes compartilhadas: caminhos, vocabulários, células
+├── scenarios.py          # carga/validação de cenários, geração de variantes
+├── scoring.py            # pontuação/estatística/relatório puros (sem arquivo/rede)
+├── models.py             # modelo falso + cliente compatível com OpenAI
+├── artifacts.py          # CSV incremental, JSON, diretórios, hashes
+├── runner.py             # execução do experimento + amostra de repetibilidade
 ├── tests/
 │   ├── test_scoring.py   # pontuação + modelo falso ponta a ponta, sem GPU
 │   ├── test_scenarios.py # pareamento EN/PT e invariantes de dados sintéticos
