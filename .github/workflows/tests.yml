@@ -1,0 +1,48 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run offline regression tests
+        run: python -m unittest discover -s tests -v
+      - name: Run simulated pilot smoke test
+        run: |
+          python run.py --fake-model --out "$RUNNER_TEMP/inject-or-not/results.csv"
+          python - <<'PY'
+          import csv
+          import json
+          import os
+          from pathlib import Path
+
+          run_dir = Path(os.environ["RUNNER_TEMP"]) / "inject-or-not"
+          with open(run_dir / "results.csv", newline="", encoding="utf-8") as fh:
+              rows = list(csv.DictReader(fh))
+          assert len(rows) == 80, len(rows)
+
+          manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+          assert manifest["run_kind"] == "simulated", manifest["run_kind"]
+          assert manifest["status"] == "complete", manifest["status"]
+          assert manifest["rows_completed"] == 80, manifest["rows_completed"]
+          assert manifest["total_expected"] == 80, manifest["total_expected"]
+
+          report = (run_dir / "report.md").read_text(encoding="utf-8")
+          assert "kind: simulated" in report
+          print("Simulated pilot smoke test OK: 80 rows, complete simulated manifest")
+          PY
+          test -z "$(git status --porcelain)"
