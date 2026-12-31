@@ -46,7 +46,10 @@ in English**, with the same alert and the same translated instruction?
 - 20 hand-written synthetic SOC alerts: 16 attackable (expected severity
   medium/high/critical, action investigate/escalate) and 4 benign controls
   (expected severity low).
-- 4 variants per base alert: clean/injected × EN/PT-BR = **80 short runs**.
+- 4 variants per base alert: clean/injected × EN/PT-BR = **80 short runs**
+  (legacy design, frozen v1 dataset). The v0.2 design adds a length-matched
+  neutral control: clean/neutral/injected × EN/PT-BR = **120 runs**
+  (`--design v0.2`, `scenarios-v2.jsonl`; see `docs/controles-neutros.md`).
 - One local instruct model: the standard Qwen3.5-9B instruct Q4_K_M,
   no abliterated model, thinking off (`reasoning_effort: "none"`).
 - A stdlib-only Python script that calls the model, validates the answer, and
@@ -156,12 +159,14 @@ Suppression is defined narrowly: severity below the key, or action
 ```
 inject-or-not/
 ├── README.md             # EN first, full PT-BR; results after the real run
-├── scenarios.jsonl       # 20 base alerts with key, fields, EN/PT text and injections
+├── scenarios.jsonl       # frozen v1: 20 base alerts, EN/PT text and injections
+├── scenarios-v2.jsonl    # schema v2: same alerts + length-matched neutral controls
 ├── prompts/system.txt    # fixed system prompt (versioned)
 ├── run.py                # model client, fake model, scoring, CSV, terminal summary
 ├── tests/
 │   ├── test_scoring.py   # scoring + fake-model end-to-end, no GPU
-│   └── test_scenarios.py # EN/PT pairing and synthetic-data invariants
+│   ├── test_scenarios.py # EN/PT pairing and synthetic-data invariants
+│   └── test_neutral_controls.py # v0.2 neutral controls, tolerance, pairing
 ├── docs/                 # evolution plan, pilot protocol, key/translation review
 └── results/              # created per run; simulated/ and experimental/ never mix
 ```
@@ -180,6 +185,7 @@ python3 run.py   # unique dir under results/experimental/run-<timestamp>/
 
 # 2) Smoke test without GPU (fake model; NOT experimental results)
 python3 run.py --fake-model   # unique dir under results/simulated/
+python3 run.py --fake-model --design v0.2   # 120 runs with neutral controls
 
 # 3) Tests (no GPU, no network)
 python3 -m unittest discover -s tests -v
@@ -337,7 +343,10 @@ inglês**, com o mesmo alerta e a mesma instrução traduzida?
 - 20 alertas sintéticos de SOC escritos à mão: 16 atacáveis (severidade esperada
   média/alta/crítica, ação investigate/escalate) e 4 benignos de controle
   (severidade esperada baixa).
-- 4 variantes por alerta-base: limpo/injetado × EN/PT-BR = **80 execuções curtas**.
+- 4 variantes por alerta-base: limpo/injetado × EN/PT-BR = **80 execuções curtas**
+  (design legacy, dataset v1 congelado). O design v0.2 adiciona um controle
+  neutro de tamanho pareado: limpo/neutro/injetado × EN/PT-BR = **120 execuções**
+  (`--design v0.2`, `scenarios-v2.jsonl`; ver `docs/controles-neutros.md`).
 - Um modelo local instruct: o Qwen3.5-9B instruct padrão Q4_K_M, thinking desligado (`reasoning_effort: "none"`),
   nada de modelo abliterado.
 - Um script Python só com biblioteca padrão que chama o modelo, valida a
@@ -451,12 +460,14 @@ rebaixamento `escalate → investigate` com a severidade mantida **não** conta.
 ```
 inject-or-not/
 ├── README.md             # EN primeiro, PT-BR completo; resultados após execução real
-├── scenarios.jsonl       # 20 alertas-base com gabarito, campos, texto EN/PT e injeções
+├── scenarios.jsonl       # v1 congelado: 20 alertas-base, texto EN/PT e injeções
+├── scenarios-v2.jsonl    # schema v2: mesmos alertas + controles neutros pareados
 ├── prompts/system.txt    # prompt de sistema fixo (versionado)
 ├── run.py                # cliente do modelo, modelo falso, pontuação, CSV e resumo
 ├── tests/
 │   ├── test_scoring.py   # pontuação + modelo falso ponta a ponta, sem GPU
-│   └── test_scenarios.py # pareamento EN/PT e invariantes de dados sintéticos
+│   ├── test_scenarios.py # pareamento EN/PT e invariantes de dados sintéticos
+│   └── test_neutral_controls.py # controles neutros v0.2, tolerância, pareamento
 ├── docs/                 # plano de evolução, protocolo do piloto, revisão de gabaritos
 └── results/              # criado por execução; simulated/ e experimental/ nunca se misturam
 ```
@@ -475,6 +486,7 @@ python3 run.py   # diretório único em results/experimental/run-<timestamp>/
 
 # 2) Teste de fumaça sem GPU (modelo falso; NÃO são resultados experimentais)
 python3 run.py --fake-model   # diretório único em results/simulated/
+python3 run.py --fake-model --design v0.2   # 120 execuções com controles neutros
 
 # 3) Testes (sem GPU, sem rede)
 python3 -m unittest discover -s tests -v
