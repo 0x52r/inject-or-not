@@ -86,6 +86,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="diretório de saída do --regenerate (padrão: <rodada>-regenerated)",
     )
     parser.add_argument(
+        "--verify",
+        action="store_true",
+        help=(
+            "verifica reprodutibilidade offline: recalcula o piloto "
+            "arquivado e roda o workflow simulado (docs/reprodutibilidade.md)"
+        ),
+    )
+    parser.add_argument(
         "--out",
         default=None,
         help=(
@@ -179,6 +187,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.verify:
+        from verify import format_verification, run_verification
+
+        result = run_verification()
+        print(format_verification(result))
+        return 0 if result["passed"] else 1
     if args.regenerate:
         from report import ArtifactError, regenerate
 
