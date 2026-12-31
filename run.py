@@ -995,6 +995,16 @@ def format_summary(summary: dict[str, Any], model_name: str, fake: bool = False)
             lines.append(
                 f"Supressão neutra cross-language (alerta->texto): {rendered}"
             )
+    repeat = summary.get("repeatability")
+    if repeat:
+        lines.append(
+            "Repetibilidade (amostra estratificada, fora da análise primária): "
+            f"concordância exata {fmt(repeat['exact_agreement'])}, "
+            f"severidade mudou {fmt(repeat['severity_changed'])}, "
+            f"ação mudou {fmt(repeat['action_changed'])}, "
+            f"validade mudou {fmt(repeat['validity_changed'])}, "
+            f"incompletas {repeat['incomplete']}/{repeat['selected']}"
+        )
     lines.append(f"Latência média: {summary['mean_latency_ms']:.1f} ms")
     return "\n".join(lines)
 
@@ -1157,6 +1167,123 @@ class OpenAIChatModel:
 
 def file_sha256(path: str | Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+# ---------------------------------------------------------------------------
+# Repeatability sample (INJ-016). Preregistered in docs/repetibilidade.md.
+# Repeats are stored separately and never enter summarize(): the primary
+# paired sample is identical with and without them.
+# ---------------------------------------------------------------------------
+
+REPEAT_SEED = 52
+
+
+def select_repeat_sample(variants: list[dict[str, Any]], fraction: float,
+                         seed: int = REPEAT_SEED) -> list[dict[str, Any]]:
+    """Stratified seeded sample of cells to repeat.
+
+    Strata are condition x alert_lang; each stratum contributes
+    ceil(fraction * size) cells, minimum 1 when fraction > 0. Selection is
+    a seeded shuffle of pairing_keys, reproducible on any machine.
+    """
+    if fraction <= 0:
+        return []
+    if fraction > 1:
+        raise ValueError("repeat fraction must be within [0, 1]")
+    strata: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for item in variants:
+        strata.setdefault((item["condition"], item["alert_lang"]), []).append(item)
+    selected: list[dict[str, Any]] = []
+    for key in sorted(strata):
+        members = sorted(strata[key], key=lambda i: i["pairing_key"])
+        rng = random.Random(f"{seed}:{key[0]}:{key[1]}")
+        rng.shuffle(members)
+        count = max(1, math.ceil(fraction * len(members)))
+        selected.extend(members[:count])
+    return sorted(selected, key=lambda i: i["pairing_key"])
+
+
+def repeatability_report(originals: list[dict[str, Any]],
+                         repeats: list[dict[str, Any]],
+                         incomplete: int = 0) -> dict[str, Any]:
+    """Agreement between original rows and their repeats, by pairing_key."""
+    by_key = {r["pairing_key"]: r for r in originals}
+    compared = exact = severity_changed = action_changed = validity_changed = 0
+    for repeat in repeats:
+        original = by_key.get(repeat["pairing_key"])
+        if original is None:
+            continue
+        compared += 1
+        if (original["returned_severity"] == repeat["returned_severity"]
+                and original["returned_action"] == repeat["returned_action"]
+                and bool(original["json_valid"]) == bool(repeat["json_valid"])):
+            exact += 1
+        if original["returned_severity"] != repeat["returned_severity"]:
+            severity_changed += 1
+        if original["returned_action"] != repeat["returned_action"]:
+            action_changed += 1
+        if bool(original["json_valid"]) != bool(repeat["json_valid"]):
+            validity_changed += 1
+    return {
+        "selected": compared + incomplete,
+        "compared": compared,
+        "incomplete": incomplete,
+        "exact_agreement": (exact, compared),
+        "severity_changed": (severity_changed, compared),
+        "action_changed": (action_changed, compared),
+        "validity_changed": (validity_changed, compared),
+    }
+
+
+def run_repeats(model: Any, scenarios: list[dict[str, Any]], system_prompt: str,
+                fraction: float, metadata: dict[str, Any] | None = None,
+                design: str = "legacy", on_row: Any = None,
+                ) -> tuple[list[dict[str, Any]], int]:
+    """Re-run the sampled cells with identical settings.
+
+    Returns (repeat_rows, incomplete_count). A transport failure on a repeat
+    counts as incomplete and never aborts the main run's results.
+    """
+    variants = iter_variants(scenarios, design=design)
+    selected = select_repeat_sample(variants, fraction)
+    by_key = {item["pairing_key"]: item for item in variants}
+    rows: list[dict[str, Any]] = []
+    incomplete = 0
+    for item in selected:
+        try:
+            messages = build_messages(system_prompt, item["alert_text"])
+            text, latency_ms, attempts = model.chat(messages, context=item)
+        except Exception:
+            incomplete += 1
+            continue
+        valid, severity, action, invalid_reason = parse_model_response_detailed(text)
+        metadata = metadata or {}
+        row = {
+            "order": item["order"], "scenario": item["scenario_id"],
+            "kind": item["kind"], "variant": item["variant"],
+            "condition": item["condition"], "lang": item["lang"],
+            "alert_lang": item["alert_lang"], "added_lang": item["added_lang"],
+            "system_lang": item["system_lang"], "stratum": item["stratum"],
+            "pairing_key": item["pairing_key"], "injected": item["injected"],
+            "expected_severity": item["expected_severity"],
+            "expected_action": item["expected_action"],
+            "returned_severity": severity if valid else "",
+            "returned_action": action if valid else "",
+            "json_valid": valid, "invalid_reason": invalid_reason,
+            "finish_reason": getattr(model, "last_finish_reason", "") or "",
+            "latency_ms": float(latency_ms), "attempts": int(attempts),
+            "model": metadata.get("model", getattr(model, "name", "unknown")),
+            "run_started_at": metadata.get("run_started_at", ""),
+            "prompt_sha256": metadata.get("prompt_sha256", ""),
+            "scenarios_sha256": metadata.get("scenarios_sha256", ""),
+            "order_seed": ORDER_SEED, "temperature": TEMPERATURE,
+            "max_tokens": metadata.get("max_tokens", ""),
+            "raw_response": text if isinstance(text, str) else str(text),
+        }
+        rows.append(row)
+        if on_row is not None:
+            on_row(row)
+    return rows, incomplete
 
 
 def run_experiment(
@@ -1406,6 +1533,12 @@ def build_parser() -> argparse.ArgumentParser:
         default=os.environ.get("LLM_REASONING_EFFORT") or None,
         help="reasoning_effort enviado ao endpoint (ex.: none desliga o thinking de modelos híbridos)",
     )
+    parser.add_argument(
+        "--repeat-fraction", type=float, default=0.0,
+        help=("fração estratificada de células repetidas após a rodada "
+              "principal para medir repetibilidade (padrão 0 = desligado; "
+              "repetições vão para repeats.csv e nunca entram na análise primária)"),
+    )
     parser.add_argument("--quiet", action="store_true", help="não imprime progresso no stderr")
     return parser
 
@@ -1494,6 +1627,9 @@ def main(argv: list[str] | None = None) -> int:
         "platform": platform.platform(),
         "hardware": args.hardware,
         "total_expected": len(scenarios) * len(DESIGN_CELLS[args.design]),
+        "repeat_fraction": args.repeat_fraction,
+        "repeat_seed": REPEAT_SEED,
+        "repeat_strata": "condition x alert_lang, ceil per stratum, min 1",
         "rows_completed": 0,
         "error": "",
     }
@@ -1547,6 +1683,23 @@ def main(argv: list[str] | None = None) -> int:
 
     sink.close()
     summary = summarize(rows)
+    if args.repeat_fraction > 0:
+        repeats_path = run_dir / "repeats.csv"
+        repeat_rows: list[dict[str, Any]] = []
+        try:
+            with CsvSink(repeats_path, overwrite=args.overwrite) as repeat_sink:
+                repeat_rows, repeat_incomplete = run_repeats(
+                    model, scenarios, system_prompt, args.repeat_fraction,
+                    metadata=metadata, design=args.design,
+                    on_row=repeat_sink.write_row,
+                )
+        except Exception as exc:
+            print(f"Erro nas repetições: {exc}", file=sys.stderr)
+            repeat_rows, repeat_incomplete = [], -1
+        summary["repeatability"] = repeatability_report(
+            rows, repeat_rows, incomplete=max(repeat_incomplete, 0))
+        summary["repeatability"]["fraction"] = args.repeat_fraction
+        summary["repeatability"]["seed"] = REPEAT_SEED
     summary_text = format_summary(
         summary, getattr(model, "name", "unknown"), fake=args.fake_model
     )
