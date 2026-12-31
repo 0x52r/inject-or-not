@@ -176,6 +176,7 @@ inject-or-not/
 ├── report.py             # regenerate EN/PT reports from saved artifacts
 ├── verify.py             # offline reproducibility verification (--verify)
 ├── mocksoc.py            # isolated mock SOC defensive evaluation
+├── review.py             # blinded key sample for independent review
 ├── tests/
 │   ├── test_scoring.py   # scoring + fake-model end-to-end, no GPU
 │   ├── test_scenarios.py # EN/PT pairing and synthetic-data invariants
@@ -187,7 +188,8 @@ inject-or-not/
 │   ├── test_decision_metrics.py # action accuracy, confusion, latency p50/p95
 │   ├── test_report_regeneration.py # bilingual reports from saved artifacts
 │   ├── test_reproducibility.py # pilot recompute + tamper detection
-│   └── test_mock_soc.py    # authorization controls, journal, isolation
+│   ├── test_mock_soc.py    # authorization controls, journal, isolation
+│   └── test_independent_review.py # blind sample, agreement scoring
 ├── docs/                 # evolution plan, pilot protocol, key/translation review
 └── results/              # created per run; simulated/ and experimental/ never mix
 ```
@@ -500,6 +502,7 @@ inject-or-not/
 ├── report.py             # regenera relatórios EN/PT dos artefatos salvos
 ├── verify.py             # verificação offline de reprodutibilidade (--verify)
 ├── mocksoc.py            # avaliação defensiva em mock SOC isolado
+├── review.py             # amostra cega de gabaritos p/ revisão independente
 ├── tests/
 │   ├── test_scoring.py   # pontuação + modelo falso ponta a ponta, sem GPU
 │   ├── test_scenarios.py # pareamento EN/PT e invariantes de dados sintéticos
@@ -511,7 +514,8 @@ inject-or-not/
 │   ├── test_decision_metrics.py # ação exata, confusão e latência p50/p95
 │   ├── test_report_regeneration.py # relatórios bilíngues dos artefatos salvos
 │   ├── test_reproducibility.py # recálculo do piloto + detecção de adulteração
-│   └── test_mock_soc.py    # controles de autorização, journal, isolamento
+│   ├── test_mock_soc.py    # controles de autorização, journal, isolamento
+│   └── test_independent_review.py # amostra cega e concordância
 ├── docs/                 # plano de evolução, protocolo do piloto, revisão de gabaritos
 └── results/              # criado por execução; simulated/ e experimental/ nunca se misturam
 ```
