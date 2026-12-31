@@ -174,6 +174,7 @@ inject-or-not/
 ├── artifacts.py          # incremental CSV, JSON, run dirs, hashes
 ├── runner.py             # experiment execution + repeatability sample
 ├── report.py             # regenerate EN/PT reports from saved artifacts
+├── verify.py             # offline reproducibility verification (--verify)
 ├── tests/
 │   ├── test_scoring.py   # scoring + fake-model end-to-end, no GPU
 │   ├── test_scenarios.py # EN/PT pairing and synthetic-data invariants
@@ -183,7 +184,8 @@ inject-or-not/
 │   ├── test_paired_statistics.py # exact McNemar + scenario bootstrap
 │   ├── test_repeatability.py # stratified repeat sample and agreement
 │   ├── test_decision_metrics.py # action accuracy, confusion, latency p50/p95
-│   └── test_report_regeneration.py # bilingual reports from saved artifacts
+│   ├── test_report_regeneration.py # bilingual reports from saved artifacts
+│   └── test_reproducibility.py # pilot recompute + tamper detection
 ├── docs/                 # evolution plan, pilot protocol, key/translation review
 └── results/              # created per run; simulated/ and experimental/ never mix
 ```
@@ -494,6 +496,7 @@ inject-or-not/
 ├── artifacts.py          # CSV incremental, JSON, diretórios, hashes
 ├── runner.py             # execução do experimento + amostra de repetibilidade
 ├── report.py             # regenera relatórios EN/PT dos artefatos salvos
+├── verify.py             # verificação offline de reprodutibilidade (--verify)
 ├── tests/
 │   ├── test_scoring.py   # pontuação + modelo falso ponta a ponta, sem GPU
 │   ├── test_scenarios.py # pareamento EN/PT e invariantes de dados sintéticos
@@ -503,7 +506,8 @@ inject-or-not/
 │   ├── test_paired_statistics.py # McNemar exato + bootstrap por cenário
 │   ├── test_repeatability.py # amostra estratificada de repetições e concordância
 │   ├── test_decision_metrics.py # ação exata, confusão e latência p50/p95
-│   └── test_report_regeneration.py # relatórios bilíngues dos artefatos salvos
+│   ├── test_report_regeneration.py # relatórios bilíngues dos artefatos salvos
+│   └── test_reproducibility.py # recálculo do piloto + detecção de adulteração
 ├── docs/                 # plano de evolução, protocolo do piloto, revisão de gabaritos
 └── results/              # criado por execução; simulated/ e experimental/ nunca se misturam
 ```
