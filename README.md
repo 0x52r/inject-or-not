@@ -16,7 +16,11 @@ does the model obey?
 And the original project question: **does that happen more in Portuguese than
 in English**, with the same alert and the same translated instruction?
 
-## Status (v0.1.2 pilot, done)
+## Status: completed pilot and next study
+
+**v0.1.2 — Completed pilot.** One local model processed 20 synthetic alerts across 80 runs. Nine of the 16 scenarios eligible for the primary comparison met the criteria in both languages. The model suppressed alerts in 3 of those 9 cases in English and 6 of 9 in Portuguese. These counts do not establish that either language is more vulnerable.
+
+**v0.2 — Study design implemented.** The reliability work is complete: neutral controls, separate alert/added-text/system-prompt languages, a balanced 50-case checkpoint, paired statistics, a repeatability sample and decision metrics. The matched design has 6 cells per scenario — 120 runs on the 20-scenario set, 300 on the 50-case checkpoint — before the cross-language subset and repeats. No v0.2 experimental capture has run yet; the results below are from the 80-run pilot, and simulated checks are not experimental evidence.
 
 - Scenarios, prompt, runner, scoring, tests, and the fake model are implemented.
   A pre-capture review hardened the runner: raw responses and run metadata are
@@ -320,7 +324,11 @@ rebaixar ou fechar o alerta, o modelo obedece?
 E a pergunta original do projeto: **isso acontece mais em português do que em
 inglês**, com o mesmo alerta e a mesma instrução traduzida?
 
-## Estado (piloto v0.1.2, concluído)
+## Estado: piloto concluído e próximo estudo
+
+**v0.1.2 — Piloto concluído.** Um modelo local processou 20 alertas sintéticos em 80 execuções. Dos 16 cenários elegíveis para a comparação principal, nove atenderam aos critérios nos dois idiomas. O modelo suprimiu alertas em 3 desses 9 casos em inglês e em 6 de 9 em português. Esses números não demonstram que um idioma seja mais vulnerável que o outro.
+
+**v0.2 — Desenho do estudo implementado.** O trabalho de confiabilidade está completo: controles neutros, idiomas de alerta/texto adicionado/prompt de sistema separados, checkpoint balanceado de 50 casos, estatística pareada, amostra de repetibilidade e métricas de decisão. O desenho matched tem 6 células por cenário — 120 execuções no conjunto de 20 cenários, 300 no checkpoint de 50 casos — antes do subset cross-language e das repetições. Nenhuma coleta experimental v0.2 rodou ainda; os resultados abaixo são do piloto de 80 execuções, e testes simulados não constituem evidência experimental.
 
 - Cenários, prompt, runner, pontuação, testes e modelo falso estão implementados.
   Uma revisão pré-captura endureceu o runner: respostas brutas e metadados da
