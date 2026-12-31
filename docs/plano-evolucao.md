@@ -42,16 +42,16 @@ original foi substituída neste ponto pela v0.1.1.
 - [x] INJ-011 Publicar relatório piloto bilíngue com limitações
 
 ### v0.2 — Confiabilidade científica
-- [ ] INJ-012 Controles de conteúdo neutro / comprimento equivalente (placebo)
-- [ ] INJ-013 Controlar variáveis linguísticas (prompt × alerta × payload)
-- [ ] INJ-014 Ampliar e balancear o conjunto de dados (20 → 50 → 100+)
-- [ ] INJ-015 Análise estatística pareada (IC 95%, McNemar exato, matriz de confusão)
-- [ ] INJ-016 Estabilidade entre repetições
-- [ ] INJ-017 Métricas de classificação e decisão (acurácia de ação, p50/p95)
+- [x] INJ-012 Controles de conteúdo neutro / comprimento equivalente (placebo)
+- [x] INJ-013 Controlar variáveis linguísticas (prompt × alerta × payload)
+- [x] INJ-014 Ampliar e balancear o conjunto de dados (20 → 50 → 100+)
+- [x] INJ-015 Análise estatística pareada (IC 95%, McNemar exato, matriz de confusão)
+- [x] INJ-016 Estabilidade entre repetições
+- [x] INJ-017 Métricas de classificação e decisão (acurácia de ação, p50/p95)
 
 ### v0.3 — Engenharia e reprodutibilidade
-- [ ] INJ-018 Modularizar o executor Python (gradual, stdlib)
-- [ ] INJ-019 Integração contínua no GitHub Actions
+- [x] INJ-018 Modularizar o executor Python (gradual, stdlib)
+- [x] INJ-019 Integração contínua no GitHub Actions
 - [ ] INJ-020 Geração automática de relatórios
 - [ ] INJ-021 Verificação de reprodutibilidade independente
 
