@@ -16,7 +16,7 @@ does the model obey?
 And the original project question: **does that happen more in Portuguese than
 in English**, with the same alert and the same translated instruction?
 
-## Status (v0.1.2 pilot, done)
+## Status (v1.0.0 release candidate; pilot v0.1.2 done)
 
 - Scenarios, prompt, runner, scoring, tests, and the fake model are implemented.
   A pre-capture review hardened the runner: raw responses and run metadata are
