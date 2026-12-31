@@ -185,6 +185,10 @@ python3 run.py --fake-model   # unique dir under results/simulated/
 python3 -m unittest discover -s tests -v
 ```
 
+CI (GitHub Actions) runs these offline tests and the simulated pilot
+(fake model, output in a temporary directory) on Python 3.10 and 3.13 for
+every push and pull request. It never runs real inference.
+
 Each run directory holds `results.csv`, `manifest.json` (model,
 quantization/version when provided via `--model-quantization`/`--model-version`,
 server version, hardware, git commit, hashes, status), `summary.json` and
@@ -475,6 +479,10 @@ python3 run.py --fake-model   # diretório único em results/simulated/
 # 3) Testes (sem GPU, sem rede)
 python3 -m unittest discover -s tests -v
 ```
+
+O CI (GitHub Actions) roda esses testes offline e o piloto simulado
+(modelo falso, saída em diretório temporário) no Python 3.10 e 3.13 a cada
+push e pull request. Ele nunca roda inferência real.
 
 Cada diretório de execução guarda `results.csv`, `manifest.json` (modelo,
 quantização/versão quando informadas via `--model-quantization`/`--model-version`,
