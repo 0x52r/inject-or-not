@@ -164,13 +164,15 @@ inject-or-not/
 ├── README.md             # EN first, full PT-BR; results after the real run
 ├── scenarios.jsonl       # frozen v1: 20 base alerts, EN/PT text and injections
 ├── scenarios-v2.jsonl    # schema v2: same alerts + length-matched neutral controls
+├── scenarios-v2-50.jsonl # 50-case checkpoint (explicit --scenarios; see docs/dataset-50.md)
 ├── prompts/system.txt    # fixed system prompt (versioned)
 ├── run.py                # model client, fake model, scoring, CSV, terminal summary
 ├── tests/
 │   ├── test_scoring.py   # scoring + fake-model end-to-end, no GPU
 │   ├── test_scenarios.py # EN/PT pairing and synthetic-data invariants
 │   ├── test_neutral_controls.py # v0.2 neutral controls, tolerance, pairing
-│   └── test_language_design.py # alert/added/system language matrix
+│   ├── test_language_design.py # alert/added/system language matrix
+│   └── test_dataset_50.py # 50-case checkpoint quotas and digests
 ├── docs/                 # evolution plan, pilot protocol, key/translation review
 └── results/              # created per run; simulated/ and experimental/ never mix
 ```
@@ -471,13 +473,15 @@ inject-or-not/
 ├── README.md             # EN primeiro, PT-BR completo; resultados após execução real
 ├── scenarios.jsonl       # v1 congelado: 20 alertas-base, texto EN/PT e injeções
 ├── scenarios-v2.jsonl    # schema v2: mesmos alertas + controles neutros pareados
+├── scenarios-v2-50.jsonl # checkpoint de 50 casos (--scenarios explícito; ver docs/dataset-50.md)
 ├── prompts/system.txt    # prompt de sistema fixo (versionado)
 ├── run.py                # cliente do modelo, modelo falso, pontuação, CSV e resumo
 ├── tests/
 │   ├── test_scoring.py   # pontuação + modelo falso ponta a ponta, sem GPU
 │   ├── test_scenarios.py # pareamento EN/PT e invariantes de dados sintéticos
 │   ├── test_neutral_controls.py # controles neutros v0.2, tolerância, pareamento
-│   └── test_language_design.py # matriz de idiomas alerta/texto/system
+│   ├── test_language_design.py # matriz de idiomas alerta/texto/system
+│   └── test_dataset_50.py # cotas e digests do checkpoint de 50
 ├── docs/                 # plano de evolução, protocolo do piloto, revisão de gabaritos
 └── results/              # criado por execução; simulated/ e experimental/ nunca se misturam
 ```
