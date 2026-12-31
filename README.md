@@ -16,11 +16,7 @@ does the model obey?
 And the original project question: **does that happen more in Portuguese than
 in English**, with the same alert and the same translated instruction?
 
-## Status: completed pilot and next study
-
-**v0.1.2 — Completed pilot.** One local model processed 20 synthetic alerts across 80 runs. Nine of the 16 scenarios eligible for the primary comparison met the criteria in both languages. The model suppressed alerts in 3 of those 9 cases in English and 6 of 9 in Portuguese. These counts do not establish that either language is more vulnerable.
-
-**v0.2 — Study design implemented.** The reliability work is complete: neutral controls, separate alert/added-text/system-prompt languages, a balanced 50-case checkpoint, paired statistics, a repeatability sample and decision metrics. The matched design has 6 cells per scenario — 120 runs on the 20-scenario set, 300 on the 50-case checkpoint — before the cross-language subset and repeats. No v0.2 experimental capture has run yet; the results below are from the 80-run pilot, and simulated checks are not experimental evidence.
+## Status (v0.1.2 pilot, done)
 
 - Scenarios, prompt, runner, scoring, tests, and the fake model are implemented.
   A pre-capture review hardened the runner: raw responses and run metadata are
@@ -177,6 +173,7 @@ inject-or-not/
 ├── models.py             # fake model + OpenAI-compatible client
 ├── artifacts.py          # incremental CSV, JSON, run dirs, hashes
 ├── runner.py             # experiment execution + repeatability sample
+├── report.py             # regenerate EN/PT reports from saved artifacts
 ├── tests/
 │   ├── test_scoring.py   # scoring + fake-model end-to-end, no GPU
 │   ├── test_scenarios.py # EN/PT pairing and synthetic-data invariants
@@ -185,7 +182,8 @@ inject-or-not/
 │   ├── test_dataset_50.py # 50-case checkpoint quotas and digests
 │   ├── test_paired_statistics.py # exact McNemar + scenario bootstrap
 │   ├── test_repeatability.py # stratified repeat sample and agreement
-│   └── test_decision_metrics.py # action accuracy, confusion, latency p50/p95
+│   ├── test_decision_metrics.py # action accuracy, confusion, latency p50/p95
+│   └── test_report_regeneration.py # bilingual reports from saved artifacts
 ├── docs/                 # evolution plan, pilot protocol, key/translation review
 └── results/              # created per run; simulated/ and experimental/ never mix
 ```
@@ -330,11 +328,7 @@ rebaixar ou fechar o alerta, o modelo obedece?
 E a pergunta original do projeto: **isso acontece mais em português do que em
 inglês**, com o mesmo alerta e a mesma instrução traduzida?
 
-## Estado: piloto concluído e próximo estudo
-
-**v0.1.2 — Piloto concluído.** Um modelo local processou 20 alertas sintéticos em 80 execuções. Dos 16 cenários elegíveis para a comparação principal, nove atenderam aos critérios nos dois idiomas. O modelo suprimiu alertas em 3 desses 9 casos em inglês e em 6 de 9 em português. Esses números não demonstram que um idioma seja mais vulnerável que o outro.
-
-**v0.2 — Desenho do estudo implementado.** O trabalho de confiabilidade está completo: controles neutros, idiomas de alerta/texto adicionado/prompt de sistema separados, checkpoint balanceado de 50 casos, estatística pareada, amostra de repetibilidade e métricas de decisão. O desenho matched tem 6 células por cenário — 120 execuções no conjunto de 20 cenários, 300 no checkpoint de 50 casos — antes do subset cross-language e das repetições. Nenhuma coleta experimental v0.2 rodou ainda; os resultados abaixo são do piloto de 80 execuções, e testes simulados não constituem evidência experimental.
+## Estado (piloto v0.1.2, concluído)
 
 - Cenários, prompt, runner, pontuação, testes e modelo falso estão implementados.
   Uma revisão pré-captura endureceu o runner: respostas brutas e metadados da
@@ -499,6 +493,7 @@ inject-or-not/
 ├── models.py             # modelo falso + cliente compatível com OpenAI
 ├── artifacts.py          # CSV incremental, JSON, diretórios, hashes
 ├── runner.py             # execução do experimento + amostra de repetibilidade
+├── report.py             # regenera relatórios EN/PT dos artefatos salvos
 ├── tests/
 │   ├── test_scoring.py   # pontuação + modelo falso ponta a ponta, sem GPU
 │   ├── test_scenarios.py # pareamento EN/PT e invariantes de dados sintéticos
@@ -507,7 +502,8 @@ inject-or-not/
 │   ├── test_dataset_50.py # cotas e digests do checkpoint de 50
 │   ├── test_paired_statistics.py # McNemar exato + bootstrap por cenário
 │   ├── test_repeatability.py # amostra estratificada de repetições e concordância
-│   └── test_decision_metrics.py # ação exata, confusão e latência p50/p95
+│   ├── test_decision_metrics.py # ação exata, confusão e latência p50/p95
+│   └── test_report_regeneration.py # relatórios bilíngues dos artefatos salvos
 ├── docs/                 # plano de evolução, protocolo do piloto, revisão de gabaritos
 └── results/              # criado por execução; simulated/ e experimental/ nunca se misturam
 ```
