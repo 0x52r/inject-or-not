@@ -72,6 +72,20 @@ def build_parser() -> argparse.ArgumentParser:
         )
     )
     parser.add_argument(
+        "--regenerate",
+        default=None,
+        metavar="RUN_DIR",
+        help=(
+            "regenera summary.json e relatórios EN/PT dos artefatos salvos "
+            "de uma rodada, sem modelo nem rede, sem modificar a origem"
+        ),
+    )
+    parser.add_argument(
+        "--report-out",
+        default=None,
+        help="diretório de saída do --regenerate (padrão: <rodada>-regenerated)",
+    )
+    parser.add_argument(
         "--out",
         default=None,
         help=(
@@ -165,6 +179,20 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.regenerate:
+        from report import ArtifactError, regenerate
+
+        run_dir = Path(args.regenerate)
+        out_dir = (Path(args.report_out) if args.report_out
+                   else run_dir.with_name(run_dir.name + "-regenerated"))
+        try:
+            result = regenerate(run_dir, out_dir)
+        except ArtifactError as exc:
+            print(f"Erro: artefatos inválidos: {exc}", file=sys.stderr)
+            return 1
+        print(f"Relatórios regenerados em {result['out_dir']} "
+              f"({result['rows']} linhas, {result['run_kind']}, {result['status']})")
+        return 0
     scenarios_path = Path(args.scenarios) if args.scenarios else (
         SCENARIOS_V2_PATH if args.design in ("v0.2", "v0.2-cross") else SCENARIOS_PATH
     )
