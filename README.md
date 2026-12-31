@@ -172,7 +172,8 @@ inject-or-not/
 │   ├── test_scenarios.py # EN/PT pairing and synthetic-data invariants
 │   ├── test_neutral_controls.py # v0.2 neutral controls, tolerance, pairing
 │   ├── test_language_design.py # alert/added/system language matrix
-│   └── test_dataset_50.py # 50-case checkpoint quotas and digests
+│   ├── test_dataset_50.py # 50-case checkpoint quotas and digests
+│   └── test_paired_statistics.py # exact McNemar + scenario bootstrap
 ├── docs/                 # evolution plan, pilot protocol, key/translation review
 └── results/              # created per run; simulated/ and experimental/ never mix
 ```
@@ -481,7 +482,8 @@ inject-or-not/
 │   ├── test_scenarios.py # pareamento EN/PT e invariantes de dados sintéticos
 │   ├── test_neutral_controls.py # controles neutros v0.2, tolerância, pareamento
 │   ├── test_language_design.py # matriz de idiomas alerta/texto/system
-│   └── test_dataset_50.py # cotas e digests do checkpoint de 50
+│   ├── test_dataset_50.py # cotas e digests do checkpoint de 50
+│   └── test_paired_statistics.py # McNemar exato + bootstrap por cenário
 ├── docs/                 # plano de evolução, protocolo do piloto, revisão de gabaritos
 └── results/              # criado por execução; simulated/ e experimental/ nunca se misturam
 ```
